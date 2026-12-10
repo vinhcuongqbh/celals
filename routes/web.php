@@ -37,18 +37,19 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    $host = $_SERVER['HTTP_HOST'];
+    // $host = $_SERVER['HTTP_HOST'];
 
-    if ($host === 'tienghan.hoctieng.vn') {
-        return redirect()->route('login');
-    } elseif ($host === 'celals.vn') {
-        return view('front-end.home');
-    } elseif ($host === 'cela.edu.vn') {
-        return view('front-end.home');
-    } else {
-        // Nếu cần xử lý cho domain khác
-        abort(404);
-    }
+    // if ($host === 'tienghan.hoctieng.vn') {
+    //     return redirect()->route('login');
+    // } elseif ($host === 'celals.vn') {
+    //     return view('front-end.home');
+    // } elseif ($host === 'cela.edu.vn') {
+    //     return view('front-end.home');
+    // } else {
+    //     // Nếu cần xử lý cho domain khác
+    //     abort(404);
+    // }
+    return redirect()->route('login');
 });
 
 

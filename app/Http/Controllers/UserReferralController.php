@@ -72,20 +72,48 @@ class UserReferralController extends Controller
         }
 
 
-        if (Auth::user()->role_id == 1) {
-            $userRefs = UserReferral::groupBy('user_id')
-                ->whereBetween('user_referrals.created_at', [$date_start, $date_end])
-                ->select('user_id', DB::raw('count(*) as total'))
-                ->orderby('created_at', 'desc')
-                ->get();
-        } else {
-            $userRefs = UserReferral::groupBy('user_id')
-                ->whereBetween('created_at', [$date_start, $date_end])
-                ->where('user_id', Auth::user()->user_id)
-                ->select('user_id', DB::raw('count(*) as total'))
-                ->orderby('created_at', 'desc')
-                ->get();
+        // if (Auth::user()->role_id == 1) {
+        //     $userRefs = UserReferral::groupBy('user_id')
+        //         ->whereBetween('user_referrals.created_at', [$date_start, $date_end])
+        //         ->select('user_id', DB::raw('count(*) as total'))
+        //         ->orderby('created_at', 'desc')
+        //         ->get();
+        // } elseif (Auth::user()->role_id == 8) {
+        //     $userRefs = UserReferral::whereBetween('created_at', [$date_start, $date_end])
+        //         ->whereIn('user_id', function ($query) {
+        //             $query->select('user_id')
+        //                 ->from('users')
+        //                 ->where('center_id', Auth::user()->center_id);
+        //         })
+        //         ->groupBy('user_id')
+        //         ->select('user_id', DB::raw('count(*) as total'))
+        //         ->orderBy('total', 'desc')
+        //         ->get();
+        // } else {
+        //     $userRefs = UserReferral::groupBy('user_id')
+        //         ->whereBetween('created_at', [$date_start, $date_end])
+        //         ->where('user_id', Auth::user()->user_id)
+        //         ->select('user_id', DB::raw('count(*) as total'))
+        //         ->orderby('created_at', 'desc')
+        //         ->get();
+        // }
+
+        $user = Auth::user();
+
+        $query = UserReferral::whereBetween('user_referrals.created_at', [$date_start, $date_end]);
+
+        if ($user->role_id == 8) {
+            $query->whereIn('user_id', function ($q) use ($user) {
+                $q->select('user_id')->from('users')->where('center_id', $user->center_id);
+            });
+        } elseif ($user->role_id != 1) {
+            $query->where('user_id', $user->user_id);
         }
+
+        $userRefs = $query->groupBy('user_id')
+            ->select('user_id', DB::raw('count(*) as total'))
+            ->orderBy('total', 'desc')
+            ->get();
 
         $users = User::where('role_id', '!=', 1)->get();
         foreach ($userRefs as $userRef) {
@@ -111,7 +139,7 @@ class UserReferralController extends Controller
             ]
         );
     }
-   
+
 
 
     public function setReferral($id)
