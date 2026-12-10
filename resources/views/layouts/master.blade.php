@@ -79,7 +79,7 @@
         <!-- Main Sidebar Container -->
         <aside class="main-sidebar elevation-4 sidebar-light-olive">
             <!-- Brand Logo -->
-            <a class="brand-link text-center" href="https://cela.edu.vn">
+            <a class="brand-link text-center" href="https://cela.edu.vn" target="_blank">
                 <?php
 
                 use App\Models\Center;

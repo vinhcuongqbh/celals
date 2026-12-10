@@ -311,7 +311,10 @@ class VocabularyTestController extends Controller
     public function ranking($id)
     {
         $test = VocabularyTest::where('test_id', $id)->first();
-        $ranking = VocabularyTestResult::where('test_id', $id)->orderby('right_answer', 'DESC')->get();
+        $ranking = VocabularyTestResult::where('test_id', $id)
+            ->where('created_at', '>=', now()->subDays(10))
+            ->orderby('right_answer', 'DESC')
+            ->get();
 
         return view(
             'front-end.ranking',
